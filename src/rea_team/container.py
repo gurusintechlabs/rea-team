@@ -126,6 +126,18 @@ class CleanRoom:
                     log_name="hash")
         return r.stdout.split()[0] if r.stdout.strip() else ""
 
+    def file_hashes(self, rel: str) -> dict[str, str]:
+        """{path: sha256} for every file under rel. Empty if rel is missing."""
+        q = shlex.quote(rel)
+        r = self.sh(f"[ -e {q} ] || exit 0; find {q} -type f -print0 | sort -z | xargs -0 -r sha256sum",
+                    log_name="hash")
+        out = {}
+        for line in r.stdout.splitlines():
+            h, _, path = line.partition("  ")
+            if path:
+                out[path] = h
+        return out
+
     def list_dirs(self, rel: str) -> list[str]:
         r = self.sh(f"[ -d {shlex.quote(rel)} ] && ls -1 {shlex.quote(rel)} || true", log_name="hash")
         return sorted(x for x in r.stdout.split() if x)

@@ -45,6 +45,7 @@ def cmd_init(args) -> int:
     for side, names in [("lab", LAB_AGENTS), ("clean", CLEAN_AGENTS)]:
         for n in names:
             put(f"{side}/.claude/agents/{n}.md", (tpl / side / ".claude" / "agents" / f"{n}.md").read_text())
+    put("clean/CLAUDE.md", (tpl / "clean" / "CLAUDE.md").read_text())
     for d in ["lab/target", "lab/analysis", "lab/handoff/features", "clean/src"]:
         (root / d).mkdir(parents=True, exist_ok=True)
     put("lab/.gitignore", "target/\nanalysis/\nrebuild/\n.rea-team/\n")
