@@ -19,15 +19,25 @@ Always:
 
 CONTRACTS.md (handoff/CONTRACTS.md) holds what every feature shares:
 sections Conventions (naming, errors, auth, dates, IDs), Data Model, Public API.
-It is append-only. Add new entities, fields or endpoints at the end of the
-right section's list or in a new "## Additions (<feature id>)" section at the
-end. Never edit or delete existing text; if something there is wrong, add an
-item under "## Contract issues" at the end instead.
+It is append-only, and rea-team enforces this literally: every character that
+is already in the file must stay where it is, so you may only add text at the
+VERY END of the file. Never insert into an earlier section or list, even one
+named "Contract issues" or "Open questions". Add new entities, fields or
+endpoints in a new "## Additions (<feature id>)" section at the end of the file.
+Never edit or delete existing text; if something there is wrong, add an item
+under a new "## Contract issues (<feature id>)" section at the end of the file.
 
 A feature spec (handoff/features/<id>.md) has sections: Architecture (where
 the feature sits, what it uses from CONTRACTS.md), Data Model, Public API,
 File Formats, Errors, Test Cases, Open questions. Refer to CONTRACTS.md by
 name instead of repeating it. Keep it small: one feature, nothing else.
+
+Feature boundaries: a spec covers only its own feature (see ../features.toml).
+When a control of this feature opens something another feature owns (a menu,
+panel, dialog or page), specify the control (presence, position, closed look,
+accessible name) and write "what it opens is specified by <feature id>". Never
+copy another feature's behaviour into this spec, also not when a report lists
+it; such report items are labelled compatible and need no Test Case.
 
 When asked to add divergences from a report, add each wrong/crash item as a
 new Test Case (behavior only) and fix any requirement the report proves wrong.

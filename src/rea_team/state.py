@@ -6,7 +6,7 @@ import fcntl
 import json
 import os
 import time
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 
 from .errors import LockHeld, ReaTeamError
@@ -84,7 +84,9 @@ class ProjectState:
             return cls()
         try:
             raw = json.loads(p.read_text())
-            feats = {k: FeatureState(**v) for k, v in raw.pop("features", {}).items()}
+            known = {f.name for f in fields(FeatureState)}  # older files may hold fields since removed
+            feats = {k: FeatureState(**{n: x for n, x in v.items() if n in known})
+                     for k, v in raw.pop("features", {}).items()}
             return cls(**raw, features=feats)
         except (json.JSONDecodeError, TypeError) as e:
             raise ReaTeamError(f"State file {p} is corrupt: {e}",

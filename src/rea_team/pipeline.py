@@ -312,7 +312,8 @@ class Project:
     def step_tests(self, f: Feature, fs: FeatureState, rnd: int) -> None:
         mine = f"tests/acceptance/{f.id}"
         others_before = {d: self.room.tree_hash(f"tests/acceptance/{d}")
-                         for d in self.room.list_dirs("tests/acceptance") if d != f.id}
+                         for d in self.room.list_dirs("tests/acceptance") if d != f.id and d != "_support"}
+        support_before = self.room.file_hashes("tests/acceptance/_support")
         src_before = self.room.tree_hash("src")
         self.room.unlock_tree(mine)
         what = ("Write the acceptance tests" if rnd == 1 else
@@ -333,6 +334,11 @@ class Project:
         for d, h in others_before.items():
             if self.room.tree_hash(f"tests/acceptance/{d}") != h:
                 raise IntegrityError(f"The test-writer changed another feature's tests: tests/acceptance/{d}/")
+        support_after = self.room.file_hashes("tests/acceptance/_support")
+        for path, h in support_before.items():
+            if support_after.get(path) != h:
+                raise IntegrityError(f"The test-writer changed or removed a shared helper: {path} "
+                                     "(adding new helper files in _support/ is allowed)")
         if self.room.tree_hash("src") != src_before:
             raise IntegrityError("The test-writer changed application code under src/")
         self.room.lock_tree("tests/acceptance")

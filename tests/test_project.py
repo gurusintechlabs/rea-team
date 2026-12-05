@@ -308,3 +308,13 @@ def test_verifier_editing_rebuild_source_is_caught(ws, tmp_path, monkeypatch):
     monkeypatch.setattr(w, "_lab_agent", evil)
     with pytest.raises(IntegrityError, match="verifier"):
         p.run(featmod.load(ws.features_file))
+
+
+def test_init_writes_lessons_into_templates(ws):
+    """Lessons from real runs ship with init: RESULT last, feature boundaries, PID rule."""
+    verifier = (ws.lab_dir / ".claude/agents/verifier.md").read_text()
+    assert "very last line" in verifier and "owned by <feature id>" in verifier
+    spec_writer = (ws.lab_dir / ".claude/agents/spec-writer.md").read_text()
+    assert "Feature boundaries" in spec_writer
+    clean_rules = (ws.clean_dir / "CLAUDE.md").read_text()
+    assert "pkill -f" in clean_rules and "QUESTIONS.md" in clean_rules

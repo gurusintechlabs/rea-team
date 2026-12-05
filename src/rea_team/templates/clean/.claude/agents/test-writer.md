@@ -25,3 +25,7 @@ BUILD_STATE.md if it exists (to reuse helpers and fixtures that exist).
 6. Use the stack the prompt names. Shared helpers for all features go in
    tests/acceptance/_support/ (add to it, never change existing helpers in
    ways that alter their behavior).
+7. A change of only the URL's #fragment stays on the same page, so there is
+   no new HTTP response (Playwright's page.goto() returns null). Never assert
+   a response status on such a navigation: check the status on a full page
+   load, and for the fragment assert what the user sees (URL, scroll position).
